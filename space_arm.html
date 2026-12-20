@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Arm — jogo de navegador</title>
 <style>
 body {
-    font-family: 'Orbitron', sans-serif;
+    font-family: system-ui, sans-serif;
     background-color: #0a0a1a;
     color: #e0e0ff;
     overflow: hidden;
@@ -35,7 +38,7 @@ body {
     border: 2px solid #4080ff;
     border-radius: 10px;
     cursor: pointer;
-    font-family: 'Orbitron', sans-serif;
+    font-family: system-ui, sans-serif;
     transition: all 0.3s ease;
 }
 
@@ -49,17 +52,25 @@ body {
     cursor: not-allowed;
 }
 
-#map-canvas {
+body { margin: 0; }
+#game-container, #game-canvas, #ui-overlay { position: absolute; inset: 0; }
+#game-container { outline: none; }
+#game-canvas { background: radial-gradient(ellipse at center, #22294e, #090b1a 65%); }
+#game-info, #theme-info, #controls, #message-box { position: absolute; padding: 8px 12px; }
+#game-info { top: 16px; left: 16px; }
+#theme-info { top: 16px; right: 16px; }
+#controls { bottom: 16px; right: 16px; }
+#message-box { top: 16%; left: 50%; transform: translateX(-50%); }
+#arm {
     position: absolute;
-    bottom: 20px;
-    right: 20px;
-    width: 200px;
-    height: 200px;
-    border: 2px solid rgba(64, 128, 255, 0.7);
-    border-radius: 5px;
-    background-color: rgba(0, 10, 30, 0.7);
-    z-index: 2;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: #93e7f8;
+    border: 3px solid #f4faff;
+    box-shadow: 0 0 24px #4080ff;
 }
+#game-actions { position: absolute; z-index: 3; bottom: 16px; left: 16px; }
 .enemy {
     position: absolute;
     width: 50px;
@@ -103,19 +114,21 @@ body {
     100% { transform: translate(-50%, -50%) rotate(360deg); }
 }
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div id="main-menu" class="menu-screen">
         <h1>SPACE ARM</h1>
+        <p>Use WASD ou as setas para mover. Q/E ajustam a altura.</p>
         <button id="new-game-btn">Novo Jogo</button>
         <button id="continue-game-btn">Continuar</button>
         <button id="delete-save-btn">Deletar Save</button>
     </div>
     
-    <div id="game-container">
+    <main id="game-container" tabindex="-1" aria-label="Área do jogo Space Arm">
         <canvas id="game-canvas"></canvas>
-        <canvas id="map-canvas"></canvas>
+        <div id="game-actions">
+            <button id="save-progress-btn" type="button">Salvar progresso</button>
+        </div>
         
         <div id="ui-overlay">
             <div id="game-info">
@@ -143,15 +156,8 @@ body {
             <div id="arm"></div>
         </div>
         
-        <div id="loading-screen">
-            <h1>SPACE ARM</h1>
-            <p>Carregando recursos do jogo...</p>
-            <div id="loading-progress">
-                <div id="progress-bar"></div>
-            </div>
-        </div>
-    </div>
-    
+    </main>
+
     <script src="save_system.js"></script>
     <script src="enhanced_physics.js"></script>
     <script src="game_assets.js"></script>
@@ -163,7 +169,7 @@ body {
             weaponLevel: 1,
             maxWeaponLevel: 5,
             score: 0,
-            isGameRunning: true,
+            isGameRunning: false,
             levelThemes: {
                 1: "terror",
                 2: "fantasia",
@@ -184,8 +190,6 @@ body {
         const weaponLevelElement = document.getElementById('weapon-level');
         const themeElement = document.getElementById('current-theme');
         const messageBox = document.getElementById('message-box');
-        const loadingScreen = document.getElementById('loading-screen');
-        const progressBar = document.getElementById('progress-bar');
         const arm = document.getElementById('arm');
         const mainMenu = document.getElementById('main-menu');
         const newGameBtn = document.getElementById('new-game-btn');
@@ -220,106 +224,21 @@ body {
         // Projéteis
         let projectiles = [];
         
-        // Sons
-        const sounds = {
-            shoot: null,
-            enemyHit: null,
-            levelUp: null,
-            weaponUpgrade: null,
-            background: null
-        };
-        
-        // Recursos do jogo
-        const resources = {
-            images: {},
-            sounds: {},
-            total: 10, // Total de recursos a serem carregados
-            loaded: 0
-        };
-        
         // Timers e IDs de animação
         let gameLoopId = null;
         let enemySpawnerId = null;
         let lastTime = 0;
         
-        // Inicialização do jogo
+        // A partida só começa depois de uma ação do usuário.
         function initGame() {
-            // Configurar o tamanho do canvas
             resizeCanvas();
-            
-            // Inicializar sons
-            initSounds();
-            
-            // Configurar eventos
             setupEventListeners();
-            
-            // Carregar recursos com tratamento de erros
-            loadResources()
-                .then(() => {
-                    // Iniciar spawner de inimigos apenas após recursos carregados
-                    startEnemySpawner();
-                })
-                .catch(error => {
-                    console.error('Erro ao carregar recursos:', error);
-                    showMessage('Alguns recursos não puderam ser carregados. O jogo pode não funcionar corretamente.');
-                    // Tentar iniciar o jogo mesmo com erros
-                    startEnemySpawner();
-                });
         }
-        
-        // Função para carregar recursos do jogo
-        function loadResources() {
-            return new Promise((resolve, reject) => {
-                try {
-                    // Simular carregamento de recursos
-                    let loadedCount = 0;
-                    const totalResources = 10;
-                    
-                    // Atualizar barra de progresso
-                    function updateProgress() {
-                        loadedCount++;
-                        const progress = (loadedCount / totalResources) * 100;
-                        progressBar.style.width = `${progress}%`;
-                        
-                        if (loadedCount >= totalResources) {
-                            // Recursos carregados, esconder tela de carregamento
-                            setTimeout(() => {
-                                loadingScreen.style.display = 'none';
-                                mainMenu.style.display = 'flex';
-                                resolve(); // Resolver a Promise quando todos os recursos forem carregados
-                            }, 500);
-                        }
-                    }
-                    
-                    // Simular carregamento de cada recurso
-                    for (let i = 0; i < totalResources; i++) {
-                        setTimeout(updateProgress, 200 * i);
-                    }
-                } catch (error) {
-                    reject(error); // Rejeitar a Promise em caso de erro
-                }
-            });
-        }
-        
-        function initSounds() {
-            sounds.shoot = new Audio('data:audio/wav;base64,UklGRl9vAAAKAAAAIAAAAQAAAQABAB8AAACQbXBsYWIAAAASAAAAAAAAAAAAAAAAAAAAAAAA');
-            sounds.enemyHit = new Audio('data:audio/wav;base64,UklGRl9vAAAKAAAAIAAAAQAAAQABAB8AAACQbXBsYWIAAAASAAAAAAAAAAAAAAAAAAAAAAAA');
-            sounds.levelUp = new Audio('data:audio/wav;base64,UklGRl9vAAAKAAAAIAAAAQAAAQABAB8AAACQbXBsYWIAAAASAAAAAAAAAAAAAAAAAAAAAAAA');
-            sounds.weaponUpgrade = new Audio('data:audio/wav;base64,UklGRl9vAAAKAAAAIAAAAQAAAQABAB8AAACQbXBsYWIAAAASAAAAAAAAAAAAAAAAAAAAAAAA');
-            sounds.background = new Audio('data:audio/wav;base64,UklGRl9vAAAKAAAAIAAAAQAAAQABAB8AAACQbXBsYWIAAAASAAAAAAAAAAAAAAAAAAAAAAAA');
-            
-            // Configurar volume
-            Object.values(sounds).forEach(sound => {
-                if (sound) {
-                    sound.volume = 0.3;
-                }
-            });
-        }
-        
+
         // Loop principal do jogo
         function gameLoop(timestamp) {
             // Calcular delta time para movimento suave
-            const deltaTime = timestamp - lastTime;
+            const deltaTime = Math.min(50, timestamp - lastTime);
             lastTime = timestamp;
             
             // Atualizar posição do braço com base nos controles
@@ -481,10 +400,8 @@ body {
             
             // Atualizar posição visual
             updateProjectilePosition(projectile);
-            
-            // Tocar som
-            sounds.shoot.currentTime = 0;
-            sounds.shoot.play();
+
+
             
             // Cooldown
             keyMap.cooldown = true;
@@ -541,10 +458,8 @@ body {
                         // Remover projétil
                         projectile.element.remove();
                         projectiles.splice(i, 1);
-                        
-                        // Tocar som
-                        sounds.enemyHit.currentTime = 0;
-                        sounds.enemyHit.play();
+
+
                         
                         // Verificar se o inimigo morreu
                         if (enemy.health <= 0) {
@@ -625,10 +540,8 @@ body {
                 
                 // Mensagem
                 showMessage(`Level Up! Agora você está no nível ${gameConfig.level}`);
-                
-                // Som
-                sounds.levelUp.currentTime = 0;
-                sounds.levelUp.play();
+
+
                 
                 // Chance de upgrade de arma
                 if (Math.random() < 0.5 && gameConfig.weaponLevel < gameConfig.maxWeaponLevel) {
@@ -644,10 +557,8 @@ body {
             
             // Mensagem
             showMessage(`Arma melhorada para o nível ${gameConfig.weaponLevel}!`);
-            
-            // Som
-            sounds.weaponUpgrade.currentTime = 0;
-            sounds.weaponUpgrade.play();
+
+
         }
         
         // Mostrar mensagem
@@ -673,6 +584,7 @@ body {
             
             // Mostrar menu
             mainMenu.style.display = 'flex';
+            newGameBtn.focus();
             
             // Mensagem
             showMessage(`Game Over! Pontuação: ${gameConfig.score}`);
@@ -680,31 +592,31 @@ body {
         
         // Configurar event listeners
         function setupEventListeners() {
-            // Teclado
-            window.addEventListener('keydown', (e) => {
-                switch (e.key.toLowerCase()) {
-                    case 'w': keyMap.forward = true; break;
-                    case 's': keyMap.backward = true; break;
-                    case 'a': keyMap.left = true; break;
-                    case 'd': keyMap.right = true; break;
-                    case 'q': keyMap.up = true; break;
-                    case 'e': keyMap.down = true; break;
-                    case ' ': keyMap.shoot = true; break;
-                }
+            const actions = new Map([
+                ['w', 'forward'], ['arrowup', 'forward'],
+                ['s', 'backward'], ['arrowdown', 'backward'],
+                ['a', 'left'], ['arrowleft', 'left'],
+                ['d', 'right'], ['arrowright', 'right'],
+                ['q', 'up'], ['e', 'down'], [' ', 'shoot'],
+            ]);
+            function clearPressedKeys() {
+                for (const action of actions.values()) keyMap[action] = false;
+            }
+            window.addEventListener('keydown', (event) => {
+                const action = actions.get(event.key.toLowerCase());
+                if (!action || !gameConfig.isGameRunning) return;
+                event.preventDefault();
+                keyMap[action] = true;
             });
-            
-            window.addEventListener('keyup', (e) => {
-                switch (e.key.toLowerCase()) {
-                    case 'w': keyMap.forward = false; break;
-                    case 's': keyMap.backward = false; break;
-                    case 'a': keyMap.left = false; break;
-                    case 'd': keyMap.right = false; break;
-                    case 'q': keyMap.up = false; break;
-                    case 'e': keyMap.down = false; break;
-                    case ' ': keyMap.shoot = false; break;
-                }
+            window.addEventListener('keyup', (event) => {
+                const action = actions.get(event.key.toLowerCase());
+                if (action) keyMap[action] = false;
             });
-            
+            window.addEventListener('blur', clearPressedKeys);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) clearPressedKeys();
+            });
+
             // Mouse
             window.addEventListener('mousemove', (e) => {
                 mouseX = e.clientX;
@@ -718,6 +630,7 @@ body {
             newGameBtn.addEventListener('click', startNewGame);
             continueGameBtn.addEventListener('click', continueGame);
             deleteSaveBtn.addEventListener('click', deleteSave);
+            document.getElementById('save-progress-btn').addEventListener('click', saveProgress);
             
             // Verificar save existente
             checkSavedGame();
@@ -735,8 +648,26 @@ body {
             }
         }
         
+        function clearEntities() {
+            for (const entity of [...enemies, ...projectiles]) entity.element.remove();
+            enemies = [];
+            projectiles = [];
+            document.querySelectorAll('#ui-overlay .explosion').forEach((element) => element.remove());
+            resizeCanvas();
+        }
+
+        function saveProgress() {
+            if (!gameConfig.isGameRunning) return;
+            const { level, weaponLevel, score, enemySpeed, enemySpawnRate } = gameConfig;
+            const saved = SaveSystem.save('spaceArmGame', { level, weaponLevel, score, enemySpeed, enemySpawnRate });
+            checkSavedGame();
+            showMessage(saved ? 'Progresso salvo neste navegador.' : 'Não foi possível salvar neste navegador.');
+            document.getElementById('game-container').focus();
+        }
+
         // Iniciar novo jogo
         function startNewGame() {
+            if (gameConfig.isGameRunning) return;
             // Resetar configurações
             gameConfig.level = 1;
             gameConfig.weaponLevel = 1;
@@ -755,6 +686,7 @@ body {
             
             // Esconder menu
             mainMenu.style.display = 'none';
+            document.getElementById('game-container').focus();
             
             // Iniciar spawner
             startEnemySpawner();
@@ -766,6 +698,7 @@ body {
         
         // Continuar jogo salvo
         function continueGame() {
+            if (gameConfig.isGameRunning) return;
             const savedGame = SaveSystem.load('spaceArmGame');
             if (!savedGame) return;
             
@@ -791,7 +724,7 @@ body {
             
             // Esconder menu
             mainMenu.style.display = 'none';
-            loadingScreen.style.display = 'none';
+            document.getElementById('game-container').focus();
             
             // Iniciar spawner
             startEnemySpawner();

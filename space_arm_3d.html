@@ -4,7 +4,7 @@
     <title>Space Arm 3D</title>
     <style>
         body {
-            font-family: 'Orbitron', sans-serif;
+            font-family: system-ui, sans-serif;
             background-color: #0a0a1a;
             color: #e0e0ff;
             overflow: hidden;
@@ -45,7 +45,7 @@
             border: 2px solid #4080ff;
             border-radius: 10px;
             cursor: pointer;
-            font-family: 'Orbitron', sans-serif;
+            font-family: system-ui, sans-serif;
             transition: all 0.3s ease;
         }
 
@@ -496,7 +496,6 @@
             }
         }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div id="main-menu" class="menu-screen">
@@ -857,413 +856,277 @@
         function clearEntities() {
             enemies.forEach(e => e.element.remove());
             projectiles.forEach(p => p.element.remove());
-            particles.forEach(p => p.element.remove());
-            celestialObjects.forEach(c => c.element.remove());
-            radarBlips.splice(0).forEach(b => b.remove());
-            enemies = []; projectiles = []; particles = []; celestialObjects = [];
-            currentTarget = null;
-            if (targetingReticle) { targetingReticle.remove(); targetingReticle = null; }
+            particles…23053 tokens truncated…:before,
+        #targeting-indicator::after {
+            content: '';
+            position: absolute;
+            background-color: #ff4040;
+        }
+        
+        #targeting-indicator::before {
+            width: 2px;
+            height: 20px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        #targeting-indicator::after {
+            width: 20px;
+            height: 2px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .menu-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 30, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            z-index: 11;
+        }
+        
+        .menu-screen h1 {
+            font-size: 3em;
+            color: #4080ff;
+            text-shadow: 0 0 10px #4080ff;
+            margin-bottom: 20px;
+        }
+        
+        .menu-screen button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: #1a1a4a;
+            color: #e0e0ff;
+            border: 2px solid #4080ff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: system-ui, sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-screen button:hover {
+            background-color: #4080ff;
+            box-shadow: 0 0 15px #4080ff;
+            transform: scale(1.05);
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .difficulty-btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #1a1a4a;
+            color: #e0e0ff;
+            border: 2px solid #4080ff;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: system-ui, sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .difficulty-btn.active {
+            background-color: #4080ff;
+            box-shadow: 0 0 15px #4080ff;
+        }
+        
+        .level-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.2em;
+            color: #fff;
+            text-shadow: 0 0 5px #4080ff;
+            background-color: rgba(0, 10, 30, 0.7);
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(64, 128, 255, 0.7);
         }
 
-        // ---------- Canvas e cenário ----------
-        function resizeCanvas() {
-            canvasWidth = window.innerWidth;
-            canvasHeight = window.innerHeight;
-            gameCanvas.width = canvasWidth;
-            gameCanvas.height = canvasHeight;
-            armPosition.x = canvasWidth / 2;
-            armPosition.y = canvasHeight / 2;
-            updateArmPosition();
+        /* Reconstruído em 2026-11-22: estilos dos elementos criados pelo SpaceshipController/GameMenu */
+        #pause-menu {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 20, 0.7);
         }
-
-        function createCelestialObjects() {
-            if (!gameConfig.graphics.celestialObjects) return;
-            const overlay = document.getElementById('ui-overlay');
-            const specs = [['planet', 2, 80, 160], ['asteroid', 6, 15, 40], ['nebula', 2, 200, 320]];
-            for (const [type, count, min, max] of specs) {
-                for (let i = 0; i < count; i++) {
-                    const size = min + Math.random() * (max - min);
-                    const el = document.createElement('div');
-                    el.className = `celestial-object ${type}`;
-                    el.style.width = `${size}px`;
-                    el.style.height = `${size}px`;
-                    el.style.left = `${Math.random() * canvasWidth}px`;
-                    el.style.top = `${Math.random() * canvasHeight}px`;
-                    if (type === 'planet') el.style.background = `hsl(${Math.floor(Math.random() * 360)}, 50%, 45%)`;
-                    overlay.appendChild(el);
-                    celestialObjects.push({ type, element: el });
-                }
+        .pause-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 30px;
+            background-color: #0a0a2a;
+            border: 2px solid #4080ff;
+            border-radius: 10px;
+            color: #e0e0ff;
+            text-align: center;
+        }
+        .pause-container button {
+            padding: 10px 20px;
+            background-color: #1a1a4a;
+            color: #e0e0ff;
+            border: 1px solid #4080ff;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .level-message, .upgrade-message {
+            position: fixed;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1500;
+            color: #4080ff;
+            text-shadow: 0 0 10px #4080ff;
+            text-align: center;
+            pointer-events: none;
+            transition: opacity 1s;
+        }
+        .fade-out {
+            opacity: 0;
+        }
+        #game-info {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 10;
+            color: #e0e0ff;
+            font-size: 0.9em;
+        }
+        #pause-button {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            z-index: 10;
+            transform: translateX(-50%);
+            background: transparent;
+            border: 1px solid #4080ff;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-screen">
+        <h1>SPACE COMBAT</h1>
+        <div id="loading-bar-container">
+            <div id="loading-bar"></div>
+        </div>
+        <p>Carregando recursos do jogo...</p>
+    </div>
+    
+    <div id="main-menu" class="menu-screen">
+        <h1>SPACE COMBAT</h1>
+        <div class="difficulty-selector">
+            <button class="difficulty-btn" data-difficulty="easy">FÁCIL</button>
+            <button class="difficulty-btn active" data-difficulty="normal">NORMAL</button>
+            <button class="difficulty-btn" data-difficulty="hard">DIFÍCIL</button>
+        </div>
+        <button id="start-game-btn">INICIAR JOGO</button>
+        <button id="instructions-btn">COMO JOGAR</button>
+    </div>
+    
+    <div id="instructions-screen" class="menu-screen" style="display: none;">
+        <h1>COMO JOGAR</h1>
+        <div style="max-width: 600px; text-align: center;">
+            <p>Use as teclas W, A, S, D ou as setas para movimentar a nave.</p>
+            <p>Pressione ESPAÇO para atirar.</p>
+            <p>Pressione Q para alternar entre armas.</p>
+            <p>Pressione E para ativar/desativar a mira automática.</p>
+            <p>Pressione ESC para pausar o jogo.</p>
+        </div>
+        <button id="back-to-menu-btn">VOLTAR</button>
+    </div>
+    
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        <canvas id="minimap"></canvas>
+        
+        <div id="game-ui">
+            <div id="shield-bar">
+                <div id="shield-value"></div>
+            </div>
+            <div id="score-display">PONTOS: 0</div>
+            <div id="weapon-display">ARMA: PADRÃO</div>
+            <div id="targeting-indicator"></div>
+            <div class="level-indicator">NÍVEL: 1</div>
+        </div>
+    </div>
+    
+    <script src="game_assets.js"></script>
+    <script src="save_system.js"></script>
+    <script src="game_menu.js"></script>
+    <script src="enhanced_physics.js"></script>
+    <script src="improved_targeting_system.js"></script>
+    <script src="improved_targeting_system_part2.js"></script>
+    <script src="targeting_system_integration.js"></script>
+    <script src="interactive_map.js"></script>
+    <script src="space_combat_enhanced.js"></script>
+    <script>
+        // Initialize loading screen
+        const loadingBar = document.getElementById('loading-bar');
+        let loadProgress = 0;
+        
+        function updateLoadingBar() {
+            loadProgress += Math.random() * 10;
+            if (loadProgress > 100) loadProgress = 100;
+            loadingBar.style.width = loadProgress + '%';
+            
+            if (loadProgress < 100) {
+                setTimeout(updateLoadingBar, 200);
+            } else {
+                setTimeout(() => {
+                    document.getElementById('loading-screen').style.display = 'none';
+                    document.getElementById('main-menu').style.display = 'flex';
+                }, 500);
             }
         }
-
-        function drawBackground() {
-            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-        }
-
-        // ---------- Entrada ----------
-        function setupGameInput() {
-            const keys = { w: 'forward', s: 'backward', a: 'left', d: 'right', q: 'up', e: 'down', ' ': 'shoot', shift: 'boost' };
-            window.addEventListener('keydown', (ev) => {
-                const k = ev.key.toLowerCase();
-                if (k === 'tab') {
-                    ev.preventDefault();
-                    if (!keyMap.switchWeapon) switchWeapon();
-                    keyMap.switchWeapon = true;
-                    return;
-                }
-                if (keys[k]) {
-                    if (k === ' ') ev.preventDefault();
-                    if (keys[k] === 'shoot' && !keyMap.shoot) shootPressedAt = performance.now();
-                    keyMap[keys[k]] = true;
-                }
+        
+        // ===== Reconstruído em 2026-11-22 (o arquivo original estava truncado) =====
+        let selectedDifficulty = 'normal';
+        
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedDifficulty = btn.dataset.difficulty;
             });
-            window.addEventListener('keyup', (ev) => {
-                const k = ev.key.toLowerCase();
-                if (k === 'tab') keyMap.switchWeapon = false;
-                if (keys[k]) keyMap[keys[k]] = false;
-            });
-            window.addEventListener('mousemove', (ev) => { mouseX = ev.clientX; mouseY = ev.clientY; });
-            window.addEventListener('resize', resizeCanvas);
-        }
-
-        function switchWeapon() {
-            currentWeaponIndex = (currentWeaponIndex + 1) % gameConfig.weapons.length;
-            showMessage(`Arma: ${gameConfig.weapons[currentWeaponIndex].name}`);
-        }
-
-        // ---------- Física do braço ----------
-        function updateArm(deltaTime) {
-            const f = deltaTime / 16;
-            const ph = gameConfig.physics;
-            const acc = ph.acceleration * (keyMap.boost ? ph.thrustPower : 1);
-            if (keyMap.forward) armVelocity.y -= acc * f;
-            if (keyMap.backward) armVelocity.y += acc * f;
-            if (keyMap.left) armVelocity.x -= acc * f;
-            if (keyMap.right) armVelocity.x += acc * f;
-            if (keyMap.up) armVelocity.z += acc * f;
-            if (keyMap.down) armVelocity.z -= acc * f;
-            const max = ph.maxVelocity * (keyMap.boost ? ph.thrustPower : 1);
-            const speed = Math.hypot(armVelocity.x, armVelocity.y);
-            if (speed > max) { armVelocity.x *= max / speed; armVelocity.y *= max / speed; }
-            armVelocity.z = Math.max(-max, Math.min(max, armVelocity.z));
-            armVelocity.x *= ph.inertia; armVelocity.y *= ph.inertia; armVelocity.z *= ph.inertia;
-            armPosition.x = Math.max(0, Math.min(canvasWidth, armPosition.x + armVelocity.x * f));
-            armPosition.y = Math.max(0, Math.min(canvasHeight, armPosition.y + armVelocity.y * f));
-            armPosition.z = Math.max(0, Math.min(1000, armPosition.z + armVelocity.z * f));
-            if (speed > 0.1) armRotation.yaw = Math.atan2(armVelocity.y, armVelocity.x);
-            velocityFill.style.width = `${Math.min(100, (speed / (ph.maxVelocity * ph.thrustPower)) * 100)}%`;
-            updateArmPosition();
-        }
-
-        function perspectiveScale() {
-            return Math.max(0.5, Math.min(1.5, 1 - armPosition.z / 1000));
-        }
-
-        function updateArmPosition() {
-            const size = 120 * perspectiveScale();
-            arm.style.left = `${armPosition.x}px`;
-            arm.style.top = `${armPosition.y}px`;
-            arm.style.width = `${size}px`;
-            arm.style.height = `${size}px`;
-            arm.style.transform = `translate(-50%, -50%) rotate(${armRotation.yaw}rad)`;
-        }
-
-        // ---------- Inimigos ----------
-        function startEnemySpawner() {
-            enemySpawnerId = setInterval(() => { if (gameConfig.isGameRunning) createEnemy(); }, gameConfig.enemySpawnRate);
-        }
-
-        function createEnemy() {
-            let x, y;
-            switch (Math.floor(Math.random() * 4)) {
-                case 0: x = Math.random() * canvasWidth; y = -50; break;
-                case 1: x = canvasWidth + 50; y = Math.random() * canvasHeight; break;
-                case 2: x = Math.random() * canvasWidth; y = canvasHeight + 50; break;
-                default: x = -50; y = Math.random() * canvasHeight;
-            }
-            const el = document.createElement('div');
-            el.className = 'enemy';
-            document.getElementById('ui-overlay').appendChild(el);
-            const blip = document.createElement('div');
-            blip.className = 'radar-blip';
-            radar.appendChild(blip);
-            radarBlips.push(blip);
-            const enemy = { x, y, vx: 0, vy: 0, health: 20 + gameConfig.level * 10,
-                speed: gameConfig.enemySpeed * (0.8 + Math.random() * 0.4), element: el, blip };
-            enemies.push(enemy);
-            updateEnemyVisual(enemy);
-        }
-
-        function removeEnemy(index) {
-            const enemy = enemies[index];
-            enemy.element.remove();
-            enemy.blip.remove();
-            const b = radarBlips.indexOf(enemy.blip);
-            if (b >= 0) radarBlips.splice(b, 1);
-            if (enemy === currentTarget) currentTarget = null;
-            enemies.splice(index, 1);
-        }
-
-        function updateEnemies(deltaTime) {
-            const f = deltaTime / 16;
-            for (const enemy of enemies) {
-                const dx = armPosition.x - enemy.x;
-                const dy = armPosition.y - enemy.y;
-                const d = Math.hypot(dx, dy);
-                enemy.vx = d > 0 ? (dx / d) * enemy.speed : 0;
-                enemy.vy = d > 0 ? (dy / d) * enemy.speed : 0;
-                enemy.x += enemy.vx * f;
-                enemy.y += enemy.vy * f;
-                updateEnemyVisual(enemy);
-            }
-        }
-
-        function updateEnemyVisual(enemy) {
-            const size = 50 * perspectiveScale();
-            enemy.element.style.left = `${enemy.x}px`;
-            enemy.element.style.top = `${enemy.y}px`;
-            enemy.element.style.width = `${size}px`;
-            enemy.element.style.height = `${size}px`;
-            // Radar: posição relativa ao braço, alcance de 600px
-            const r = radar.clientWidth / 2 || 60;
-            const rx = Math.max(-1, Math.min(1, (enemy.x - armPosition.x) / 600));
-            const ry = Math.max(-1, Math.min(1, (enemy.y - armPosition.y) / 600));
-            enemy.blip.style.left = `${r + rx * r}px`;
-            enemy.blip.style.top = `${r + ry * r}px`;
-        }
-
-        // ---------- Auto-aim ----------
-        function updateTargeting() {
-            currentTarget = null;
-            if (gameConfig.autoAim.enabled) {
-                let best = gameConfig.autoAim.range * (0.5 + gameConfig.autoAim.level * 0.25);
-                for (const enemy of enemies) {
-                    const d = Math.hypot(enemy.x - armPosition.x, enemy.y - armPosition.y);
-                    if (d < best) { best = d; currentTarget = enemy; }
-                }
-            }
-            if (currentTarget) {
-                if (!targetingReticle) {
-                    targetingReticle = document.createElement('div');
-                    targetingReticle.className = 'targeting-reticle';
-                    document.getElementById('hud-overlay').appendChild(targetingReticle);
-                }
-                targetingReticle.style.left = `${currentTarget.x}px`;
-                targetingReticle.style.top = `${currentTarget.y}px`;
-            } else if (targetingReticle) {
-                targetingReticle.remove();
-                targetingReticle = null;
-            }
-        }
-
-        function aimAngle(weapon) {
-            if (currentTarget) {
-                let tx = currentTarget.x, ty = currentTarget.y;
-                if (gameConfig.autoAim.level >= 3) {
-                    // Preditivo: mira onde o alvo estará quando o projétil chegar
-                    const t = Math.hypot(tx - armPosition.x, ty - armPosition.y) / weapon.speed;
-                    tx += currentTarget.vx * t; ty += currentTarget.vy * t;
-                }
-                return Math.atan2(ty - armPosition.y, tx - armPosition.x);
-            }
-            return Math.atan2(mouseY - armPosition.y, mouseX - armPosition.x);
-        }
-
-        // ---------- Projéteis ----------
-        function shootProjectile(now) {
-            const weapon = gameConfig.weapons[currentWeaponIndex];
-            const cooldown = weapon.cooldown / (1 + (gameConfig.weaponLevel - 1) * 0.25);
-            if (now - lastShotTime < cooldown) return;
-            lastShotTime = now;
-            if (shootPressedAt) { lastResponseTime = now - shootPressedAt; shootPressedAt = 0; }
-            const el = document.createElement('div');
-            el.className = 'projectile';
-            el.style.background = weapon.color;
-            el.style.width = el.style.height = `${weapon.size * 2}px`;
-            document.getElementById('ui-overlay').appendChild(el);
-            const p = { x: armPosition.x, y: armPosition.y, angle: aimAngle(weapon), speed: weapon.speed,
-                damage: weapon.damage * (1 + (gameConfig.weaponLevel - 1) * 0.2), homing: weapon.type === 'missile',
-                target: currentTarget, element: el };
-            projectiles.push(p);
-            gameConfig.performance.shotsFired++;
-            playSound(weapon.type === 'missile' ? sounds.missile : sounds.shoot);
-        }
-
-        function updateProjectiles(deltaTime) {
-            const f = deltaTime / 16;
-            for (let i = projectiles.length - 1; i >= 0; i--) {
-                const p = projectiles[i];
-                if (p.homing && p.target && enemies.includes(p.target)) {
-                    const want = Math.atan2(p.target.y - p.y, p.target.x - p.x);
-                    let diff = want - p.angle;
-                    while (diff > Math.PI) diff -= Math.PI * 2;
-                    while (diff < -Math.PI) diff += Math.PI * 2;
-                    p.angle += diff * 0.1;
-                }
-                p.x += Math.cos(p.angle) * p.speed * f;
-                p.y += Math.sin(p.angle) * p.speed * f;
-                if (p.x < -50 || p.x > canvasWidth + 50 || p.y < -50 || p.y > canvasHeight + 50) {
-                    p.element.remove();
-                    projectiles.splice(i, 1);
-                    continue;
-                }
-                p.element.style.left = `${p.x}px`;
-                p.element.style.top = `${p.y}px`;
-            }
-        }
-
-        // ---------- Partículas / explosões ----------
-        function createExplosion(x, y) {
-            const el = document.createElement('div');
-            el.className = 'explosion';
-            el.style.left = `${x}px`;
-            el.style.top = `${y}px`;
-            el.style.animation = 'explosion-pulse 0.5s forwards';
-            document.getElementById('ui-overlay').appendChild(el);
-            setTimeout(() => el.remove(), 500);
-            const n = Math.round(gameConfig.graphics.particleCount / 5);
-            for (let i = 0; i < n; i++) {
-                const pe = document.createElement('div');
-                pe.className = 'projectile';
-                pe.style.width = pe.style.height = '4px';
-                pe.style.background = '#ffaa00';
-                document.getElementById('ui-overlay').appendChild(pe);
-                const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 3;
-                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 30, element: pe });
-            }
-            playSound(sounds.explosion);
-        }
-
-        function updateParticles(deltaTime) {
-            const f = deltaTime / 16;
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx * f; p.y += p.vy * f; p.life -= f;
-                if (p.life <= 0) { p.element.remove(); particles.splice(i, 1); continue; }
-                p.element.style.left = `${p.x}px`;
-                p.element.style.top = `${p.y}px`;
-                p.element.style.opacity = p.life / 30;
-            }
-        }
-
-        // ---------- Colisões e progressão ----------
-        function checkCollisions() {
-            for (let i = projectiles.length - 1; i >= 0; i--) {
-                const p = projectiles[i];
-                for (let j = enemies.length - 1; j >= 0; j--) {
-                    const e = enemies[j];
-                    if (Math.hypot(p.x - e.x, p.y - e.y) < 30) {
-                        p.element.remove();
-                        projectiles.splice(i, 1);
-                        gameConfig.performance.shotsHit++;
-                        e.health -= p.damage;
-                        playSound(sounds.enemyHit);
-                        if (e.health <= 0) {
-                            createExplosion(e.x, e.y);
-                            removeEnemy(j);
-                            addScore(10);
-                        }
-                        break;
-                    }
-                }
-            }
-            for (const e of enemies) {
-                if (Math.hypot(armPosition.x - e.x, armPosition.y - e.y) < 40) {
-                    gameOver();
-                    break;
-                }
-            }
-        }
-
-        function addScore(points) {
-            gameConfig.score += points;
-            if (gameConfig.score % 100 === 0 && gameConfig.weaponLevel < gameConfig.maxWeaponLevel) {
-                gameConfig.weaponLevel++;
-                showMessage('Arma melhorada!');
-                playSound(sounds.weaponUpgrade);
-            }
-            if (gameConfig.score % 500 === 0) {
-                gameConfig.level++;
-                gameConfig.enemySpeed += 0.5;
-                gameConfig.enemySpawnRate = Math.max(500, gameConfig.enemySpawnRate - 200);
-                clearInterval(enemySpawnerId);
-                startEnemySpawner();
-                showMessage(`Nível ${gameConfig.level} alcançado!`);
-                playSound(sounds.levelUp);
-                saveGame();
-            }
-            updateHudText();
-        }
-
-        function gameOver() {
-            gameConfig.isGameRunning = false;
-            clearInterval(enemySpawnerId);
-            playSound(sounds.warning);
-            showMessage('Game Over! Pontuação salva.');
-            saveGame();
-            setTimeout(() => {
-                mainMenu.style.display = '';
-                checkSavedGame();
-            }, 2000);
-        }
-
-        // ---------- HUD de desempenho ----------
-        function updatePerformance(deltaTime) {
-            const perf = gameConfig.performance;
-            perf.lastFrameTimes.push(deltaTime);
-            if (perf.lastFrameTimes.length > perf.frameTimeHistorySize) perf.lastFrameTimes.shift();
-            const avg = perf.lastFrameTimes.reduce((a, b) => a + b, 0) / perf.lastFrameTimes.length;
-            fpsElement.textContent = `FPS: ${avg > 0 ? Math.round(1000 / avg) : 0}`;
-            const acc = perf.shotsFired ? Math.round((perf.shotsHit / perf.shotsFired) * 100) : 0;
-            accuracyElement.textContent = `Precisão: ${acc}%`;
-            responseTimeElement.textContent = `Tempo de Resposta: ${Math.round(lastResponseTime)}ms`;
-            const slots = document.querySelectorAll('#weapon-indicator .weapon-slot');
-            slots.forEach((slot, i) => { slot.style.opacity = i === currentWeaponIndex ? '1' : '0.5'; });
-            const ready = Math.min(1, (performance.now() - lastShotTime) / gameConfig.weapons[currentWeaponIndex].cooldown);
-            const fill = slots[currentWeaponIndex] && slots[currentWeaponIndex].querySelector('.weapon-ammo-fill');
-            if (fill) fill.style.width = `${Math.round(ready * 100)}%`;
-        }
-
-        // ---------- Loop principal ----------
-        function gameLoop(timestamp) {
-            const deltaTime = Math.min(100, timestamp - lastTime);
-            lastTime = timestamp;
-            if (!gameConfig.isGameRunning) return;
-            drawBackground();
-            updateArm(deltaTime);
-            updateTargeting();
-            if (keyMap.shoot) shootProjectile(timestamp);
-            updateProjectiles(deltaTime);
-            updateEnemies(deltaTime);
-            updateParticles(deltaTime);
-            checkCollisions();
-            updatePerformance(deltaTime);
-            gameLoopId = requestAnimationFrame(gameLoop);
-        }
-
-        // ---------- Inicialização ----------
-        window.addEventListener('load', () => {
-            loadSettings();
-            checkSavedGame();
-            mainMenu.style.display = 'none';
-            newGameBtn.addEventListener('click', () => startGame(null));
-            continueGameBtn.addEventListener('click', () => startGame(Storage.load(SAVE_KEY)));
-            deleteSaveBtn.addEventListener('click', () => { Storage.remove(SAVE_KEY); checkSavedGame(); });
-            settingsBtn.addEventListener('click', () => { mainMenu.style.display = 'none'; settingsMenu.style.display = ''; });
-            settingsBackBtn.addEventListener('click', () => { applySettings(); settingsMenu.style.display = 'none'; mainMenu.style.display = ''; });
-            [aimAssistLevelSelect, graphicsQualitySelect, soundVolumeInput].forEach(el => el.addEventListener('change', applySettings));
-            resizeCanvas();
-            let progress = 0;
-            const loading = setInterval(() => {
-                progress += 5;
-                progressBar.style.width = `${progress}%`;
-                if (progress >= 100) {
-                    clearInterval(loading);
-                    loadingScreen.style.display = 'none';
-                    mainMenu.style.display = '';
-                }
-            }, 100);
         });
+        
+        document.getElementById('instructions-btn').addEventListener('click', () => {
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('instructions-screen').style.display = 'flex';
+        });
+        
+        document.getElementById('back-to-menu-btn').addEventListener('click', () => {
+            document.getElementById('instructions-screen').style.display = 'none';
+            document.getElementById('main-menu').style.display = 'flex';
+        });
+        
+        document.getElementById('start-game-btn').addEventListener('click', () => {
+            document.getElementById('main-menu').style.display = 'none';
+            const menu = new GameMenu(document.body);
+            menu.gameSettings.difficulty = selectedDifficulty;
+            menu.saveSettings();
+            menu.initGame();
+            window.gameMenu = menu;
+        });
+        
+        updateLoadingBar();
     </script>
 </body>
 </html>

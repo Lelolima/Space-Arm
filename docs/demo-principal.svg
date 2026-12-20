@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 310" role="img" aria-labelledby="title desc">
+  <title id="title">Space Arm: fluxo da demo principal</title>
+  <desc id="desc">Ilustração de como abrir o HTML local, iniciar pelo botão Novo Jogo e usar o teclado para interagir.</desc>
+  <defs><linearGradient id="space" x2="1" y2="1"><stop stop-color="#211746"/><stop offset="1" stop-color="#11152e"/></linearGradient></defs>
+  <style>
+    text{fill:#f8fafc;font-family:system-ui,sans-serif}.soft{fill:#d3c5fa}.tag{fill:#93e7f8;letter-spacing:2px}.cursor{animation:slide 5s ease-in-out infinite}
+    @keyframes slide{0%,18%{transform:translateX(0)}45%,57%{transform:translateX(310px)}83%,100%{transform:translateX(620px)}}
+    @media(prefers-reduced-motion:reduce){.cursor{animation:none}}
+  </style>
+  <rect width="1000" height="310" rx="24" fill="url(#space)"/>
+  <text x="44" y="51" class="tag" font-size="16">SPACE ARM · DEMONSTRAÇÃO ILUSTRADA</text>
+  <text x="44" y="88" font-size="30" font-weight="700">Da página local à primeira partida</text>
+  <g fill="#302651">
+    <rect x="44" y="127" width="292" height="119" rx="16"/><rect x="354" y="127" width="292" height="119" rx="16"/><rect x="664" y="127" width="292" height="119" rx="16"/>
+  </g>
+  <text x="63" y="164" font-size="21" font-weight="700">01 · Abra o HTML</text>
+  <text x="63" y="197" class="soft" font-size="16">Sem instalação para jogar</text>
+  <text x="373" y="164" font-size="21" font-weight="700">02 · Novo Jogo</text>
+  <text x="373" y="197" class="soft" font-size="16">O menu inicia no clique</text>
+  <text x="683" y="164" font-size="21" font-weight="700">03 · Use as setas</text>
+  <text x="683" y="197" class="soft" font-size="16">Ou WASD, como preferir</text>
+  <path d="M60 225H940" stroke="#63578f" stroke-width="4" stroke-linecap="round"/>
+  <rect x="60" y="221" width="255" height="8" rx="4" fill="#93e7f8" class="cursor"/>
+  <text x="44" y="278" class="soft" font-size="16">Para interagir, abra space_arm.html em seu navegador.</text>
+</svg>

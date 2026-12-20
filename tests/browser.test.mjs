@@ -61,6 +61,49 @@ for (const file of allPages) {
   });
 }
 
+test('space_arm.html: abre offline, inicia pela interface e limpa o teclado ao perder foco', async () => {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.setRequestInterception(true);
+  const remote = [];
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url())) {
+      remote.push(request.url());
+      return request.abort();
+    }
+    return request.continue();
+  });
+  try {
+    await page.goto(pathToFileURL(path.join(root, 'space_arm.html')).href, { waitUntil: 'load' });
+    assert.equal(await page.$eval('#continue-game-btn', (element) => element.disabled), true);
+    await page.click('#new-game-btn');
+    assert.equal(await page.$eval('#main-menu', (element) => element.style.display), 'none');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'game-container');
+    const initial = await page.$eval('#arm', (element) => parseFloat(element.style.left));
+    await page.keyboard.down('ArrowRight');
+    await page.waitForFunction((x) => parseFloat(document.querySelector('#arm').style.left) > x + 10, {}, initial);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    const stopped = await page.$eval('#arm', (element) => element.style.left);
+    await sleep(90);
+    assert.equal(await page.$eval('#arm', (element) => element.style.left), stopped);
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.down('Space');
+    await page.waitForSelector('.projectile');
+    await page.keyboard.up('Space');
+    await page.click('#save-progress-btn');
+    assert.match(await page.$eval('#message-box', (element) => element.textContent), /Progresso salvo/);
+    await page.reload({ waitUntil: 'load' });
+    assert.equal(await page.$eval('#continue-game-btn', (element) => element.disabled), false);
+    await page.click('#continue-game-btn');
+    assert.equal(await page.$eval('#main-menu', (element) => element.style.display), 'none');
+    assert.deepStrictEqual(remote, []);
+    assert.deepStrictEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+});
+
 test('optimized_game.html: inicia, move, atira, troca opções e mostra FPS', async () => {
   const { page, errors } = await openPage('optimized_game.html');
   await page.waitForSelector('#start-button', { visible: true, timeout: 5000 });

@@ -2,6 +2,12 @@
 
 Space Arm é um jogo de ação no navegador onde você controla um braço mecânico/nave no espaço, defendendo-se contra ondas de inimigos. Feito em HTML5 Canvas e JavaScript puro, sem dependências nem etapa de build.
 
+## Demo principal
+
+![Fluxo ilustrado: abrir a página local, iniciar uma partida e jogar com o teclado](docs/demo-principal.svg)
+
+A animação ilustra o fluxo; o teste interativo real é abrir [space_arm.html](space_arm.html) no navegador e escolher **Novo Jogo**. A página principal não requer rede e não tem áudio. Use **Salvar progresso** para continuar no mesmo navegador; o mapa visual pertence a outras variantes. As demais páginas são variantes, não etapas da demo principal.
+
 ## Como jogar
 
 Abra `space_arm.html` (ou qualquer página da tabela abaixo) no navegador (duplo clique ou `file://`). Não há instalação para jogar; `npm ci` só é necessário para rodar os testes.
@@ -54,7 +60,7 @@ W/A/S/D: mover · Q/E: subir/descer · SHIFT: impulso · ESPAÇO: atirar · TAB:
 ```bash
 npm ci
 npm test               # testes estáticos (sintaxe, integridade das páginas, SaveSystem); Node 20+
-npm run test:browser   # Chrome headless: carrega as 8 páginas e exercita as interações das 3 reconstruídas
+npm run test:browser   # Chrome headless: carrega as 8 páginas e verifica a demo principal offline e as 3 variantes reconstruídas
 ```
 
 `test:browser` usa o Chrome instalado na máquina (puppeteer-core, não baixa navegador); defina `CHROME_PATH` se ele não for encontrado. O CI (`.github/workflows/ci.yml`) roda os dois a cada push/PR.
