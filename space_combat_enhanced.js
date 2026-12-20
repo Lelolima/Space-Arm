@@ -54,10 +54,6 @@ class SpaceshipController {
         this.mapCtx = mapCanvas.getContext('2d');
         
         this.mapPosition = { x: 0, y: 0 };
-        this.worldSize = {
-            width: this.gameCanvas.width * 3,
-            height: this.gameCanvas.height * 3
-        };
         
         this.celestialBodies = [];
         this.enemies = [];
@@ -153,6 +149,10 @@ class SpaceshipController {
         // This is a placeholder for future implementation
     }
     
+    celestialCollisionDistance(radius) {
+        return this.spaceship.width / 2 + radius * 0.8;
+    }
+
     generateCelestialBodies() {
         const bodies = [];
         const numBodies = Math.floor(Math.random() * 10) + 15; // More celestial bodies for a richer environment
@@ -229,14 +229,20 @@ class SpaceshipController {
                 }
             }
             
+            const x = Math.random() * this.worldSize.width;
+            const y = Math.random() * this.worldSize.height;
+            const rotationSpeed = (Math.random() - 0.5) * 0.01;
+            const spawnDistance = Math.hypot(x - this.spaceship.x, y - this.spaceship.y);
+            if (spawnDistance <= this.celestialCollisionDistance(radius)) continue;
+
             bodies.push({
-                x: Math.random() * this.worldSize.width,
-                y: Math.random() * this.worldSize.height,
+                x,
+                y,
                 radius: radius,
                 type: type,
                 color: color,
                 gravitationalPull: gravitationalPull,
-                rotationSpeed: (Math.random() - 0.5) * 0.01,
+                rotationSpeed,
                 rotation: 0,
                 isInteractive: isInteractive,
                 interactiveType: interactiveType,
@@ -321,6 +327,12 @@ class SpaceshipController {
         // Configure canvas sizes
         this.gameCanvas.width = window.innerWidth;
         this.gameCanvas.height = window.innerHeight;
+
+        // Dimensione o mundo a partir do canvas real, não dos padrões HTML.
+        this.worldSize = {
+            width: this.gameCanvas.width * 3,
+            height: this.gameCanvas.height * 3
+        };
         
         this.mapCanvas.width = 200;
         this.mapCanvas.height = 200;
@@ -945,7 +957,7 @@ class SpaceshipController {
             const dy = this.spaceship.y - body.y;
             const distance = Math.sqrt(dx * dx + dy * dy);
             
-            if (distance < this.spaceship.width / 2 + body.radius * 0.8) {
+            if (distance < this.celestialCollisionDistance(body.radius)) {
                 // Collision with celestial body
                 // Bounce off
                 const angle = Math.atan2(dy, dx);

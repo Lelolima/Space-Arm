@@ -36,8 +36,17 @@ after(async () => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function openPage(file) {
+async function openPage(file, { seed = null } = {}) {
   const page = await browser.newPage();
+  if (seed !== null) {
+    await page.evaluateOnNewDocument((initial) => {
+      let state = initial;
+      Math.random = () => {
+        state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+    }, seed);
+  }
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message.split('\n')[0]}`));
   page.on('console', (m) => {
@@ -178,40 +187,71 @@ test('space_arm_3d.html: menu, configurações, novo jogo, tiro, troca de arma e
 });
 
 test('space_combat_enhanced.html: dificuldade, instruções, início, tiro, troca de arma, mira e pausa', async () => {
-  const { page, errors } = await openPage('space_combat_enhanced.html');
-  await page.waitForSelector('#start-game-btn', { visible: true, timeout: 10000 });
-  await page.click('#instructions-btn');
-  const instr = await page.$eval('#instructions-screen', (e) => e.style.display);
-  await page.click('#back-to-menu-btn');
-  await page.click('[data-difficulty="hard"]');
-  await page.click('#start-game-btn');
-  await sleep(500);
-  await key(page, 'keydown', 'w');
-  await key(page, 'keydown', ' ');
-  await sleep(1000);
-  await key(page, 'keydown', 'q');
-  await key(page, 'keydown', 'e');
-  await sleep(200);
-  const state = await page.evaluate(() => ({
-    difficulty: window.gameController.settings.difficulty,
-    projectiles: window.gameController.projectiles.length,
-    weapon: document.getElementById('weapon-display').textContent,
-    targeting: document.getElementById('targeting-indicator').textContent,
-    integration: Boolean(window.gameController.targetingIntegration),
-  }));
-  await key(page, 'keydown', 'Escape');
-  await sleep(100);
-  const paused = await page.evaluate(() => ({ state: window.gameController.gameState, menu: Boolean(document.getElementById('pause-menu')) }));
-  await page.click('#resume-btn');
-  const resumed = await page.evaluate(() => window.gameController.gameState);
-  await page.close();
-  assert.deepStrictEqual(errors, []);
-  assert.strictEqual(instr, 'flex');
-  assert.strictEqual(state.difficulty, 'hard');
-  assert.ok(state.projectiles > 0, 'houve disparos');
-  assert.strictEqual(state.weapon, 'ARMA: Homing Missile');
-  assert.strictEqual(state.targeting, 'MIRA AUTOMÁTICA: OFF');
-  assert.ok(state.integration, 'TargetingSystemIntegration inicializado');
-  assert.deepStrictEqual(paused, { state: 'paused', menu: true });
-  assert.strictEqual(resumed, 'playing');
+  // Com a seed 42, a geometria antiga iniciava em gameOver no modo difícil.
+  const { page, errors } = await openPage('space_combat_enhanced.html', { seed: 42 });
+  try {
+    await page.waitForSelector('#loading-screen', { hidden: true, timeout: 10000 });
+    await page.waitForSelector('#start-game-btn', { visible: true, timeout: 10000 });
+    await page.click('#instructions-btn');
+    const instr = await page.$eval('#instructions-screen', (e) => e.style.display);
+    await page.click('#back-to-menu-btn');
+    await page.click('[data-difficulty="hard"]');
+    await page.click('#start-game-btn');
+
+    const initial = await page.evaluate(() => {
+      const game = window.gameController;
+      if (!game) return null;
+      const { spaceship: ship, gameCanvas: canvas, worldSize } = game;
+      return {
+        state: game.gameState,
+        shield: ship.shield,
+        maxShield: ship.maxShield,
+        worldSize,
+        canvasSize: { width: canvas.width, height: canvas.height },
+        overlaps: game.celestialBodies.some((b) =>
+          Math.hypot(ship.x - b.x, ship.y - b.y) <= ship.width / 2 + b.radius * 0.8
+        ),
+        gameOver: Boolean(document.getElementById('game-over-screen')),
+      };
+    });
+    assert.ok(initial, 'o controlador da variante foi criado');
+    assert.strictEqual(initial.state, 'playing');
+    assert.strictEqual(initial.shield, initial.maxShield);
+    assert.strictEqual(initial.overlaps, false);
+    assert.strictEqual(initial.gameOver, false);
+    assert.deepStrictEqual(initial.worldSize, {
+      width: initial.canvasSize.width * 3,
+      height: initial.canvasSize.height * 3,
+    });
+
+    await key(page, 'keydown', 'Escape');
+    await page.waitForSelector('#resume-btn', { visible: true, timeout: 5000 });
+    const paused = await page.evaluate(() => window.gameController.gameState);
+    await page.click('#resume-btn');
+    const resumed = await page.evaluate(() => window.gameController.gameState);
+    assert.strictEqual(paused, 'paused');
+    assert.strictEqual(resumed, 'playing');
+
+    await key(page, 'keydown', 'w');
+    await key(page, 'keydown', ' ');
+    await page.waitForFunction(() => window.gameController.projectiles.length > 0, { timeout: 5000 });
+    await key(page, 'keyup', ' ');
+    await key(page, 'keyup', 'w');
+    await key(page, 'keydown', 'q');
+    await key(page, 'keydown', 'e');
+    await page.waitForFunction(() =>
+      document.getElementById('weapon-display').textContent === 'ARMA: Homing Missile'
+      && document.getElementById('targeting-indicator').textContent === 'MIRA AUTOMÁTICA: OFF',
+    { timeout: 5000 });
+    const state = await page.evaluate(() => ({
+      difficulty: window.gameController.settings.difficulty,
+      integration: Boolean(window.gameController.targetingIntegration),
+    }));
+    assert.deepStrictEqual(errors, []);
+    assert.strictEqual(instr, 'flex');
+    assert.strictEqual(state.difficulty, 'hard');
+    assert.ok(state.integration, 'TargetingSystemIntegration inicializado');
+  } finally {
+    await page.close();
+  }
 });
