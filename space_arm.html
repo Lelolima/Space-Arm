@@ -605,6 +605,10 @@ body { margin: 0; }
             window.addEventListener('keydown', (event) => {
                 const action = actions.get(event.key.toLowerCase());
                 if (!action || !gameConfig.isGameRunning) return;
+                const target = event.target;
+                if (target instanceof HTMLElement && (
+                    target.isContentEditable || target.closest('button, input, textarea, select, a[href], summary')
+                )) return;
                 event.preventDefault();
                 keyMap[action] = true;
             });

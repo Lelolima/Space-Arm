@@ -849,21 +849,7 @@
             clearInterval(enemySpawnerId);
             startEnemySpawner();
             cancelAnimationFrame(gameLoopId);
-            lastTime = performance.now();
-            gameLoopId = requestAnimationFrame(gameLoop);
-        }
-
-        function clearEntities() {
-            enemies.forEach(e => e.element.remove());
-            projectiles.forEach(p => p.element.remove());
-            particles…23053 tokens truncated…:before,
-        #targeting-indicator::after {
-            content: '';
-            position: absolute;
-            background-color: #ff4040;
-        }
-        
-        #targeting-indicator::before {
+            lastTime = performance.now(…23161 tokens truncated…g-indicator::before {
             width: 2px;
             height: 20px;
             left: 50%;

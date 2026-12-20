@@ -88,11 +88,14 @@ test('space_arm.html: abre offline, inicia pela interface e limpa o teclado ao p
     await sleep(90);
     assert.equal(await page.$eval('#arm', (element) => element.style.left), stopped);
     await page.keyboard.up('ArrowRight');
+    await page.focus('#save-progress-btn');
+    await page.keyboard.press('Space');
+    assert.match(await page.$eval('#message-box', (element) => element.textContent), /Progresso salvo/);
+    assert.equal(await page.$('.projectile'), null);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'game-container');
     await page.keyboard.down('Space');
     await page.waitForSelector('.projectile');
     await page.keyboard.up('Space');
-    await page.click('#save-progress-btn');
-    assert.match(await page.$eval('#message-box', (element) => element.textContent), /Progresso salvo/);
     await page.reload({ waitUntil: 'load' });
     assert.equal(await page.$eval('#continue-game-btn', (element) => element.disabled), false);
     await page.click('#continue-game-btn');
